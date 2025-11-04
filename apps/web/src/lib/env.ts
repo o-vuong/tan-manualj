@@ -42,7 +42,13 @@ function getEnv(): Env {
     return envSchema.parse(process.env)
   } catch (error) {
     if (error instanceof z.ZodError) {
-      const missing = error.errors?.map(e => e.path.join('.')).join(', ') || 'unknown'
+      // Safely extract error messages
+      const missing = error.errors && Array.isArray(error.errors)
+        ? error.errors
+            .map(e => (e.path && Array.isArray(e.path) ? e.path.join('.') : e.message || 'unknown'))
+            .filter(Boolean)
+            .join(', ')
+        : 'unknown errors'
       throw new Error(
         `Missing or invalid environment variables: ${missing}\n` +
         `Please check your .env file or .env.example for required variables.`
