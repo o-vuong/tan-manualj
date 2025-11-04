@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { useForm, type FieldApi, type FormApi, type Validator } from '@tanstack/react-form'
+import { useForm, useField, type FieldApi, type FormApi, type Validator } from '@tanstack/react-form'
 import { z } from 'zod'
 import { cn } from '../../lib/utils'
 import { Label } from './label'
@@ -24,19 +24,21 @@ export function createAppForm<TFormData>(form: FormApi<TFormData, any>) {
       FieldError: typeof FieldError
     }) => React.ReactNode
   }) => {
-    const field = form.useField({
+    // Use the useField hook from TanStack Form
+    const field = useField({
       name: name as any,
+      formApi: form,
     })
 
     // Attach Field sub-components to the field API
-    const fieldWithComponents = {
+    const fieldWithComponents = React.useMemo(() => ({
       ...field,
       Field,
       FieldLabel,
       FieldControl,
       FieldDescription,
       FieldError,
-    } as any
+    }), [field]) as any
 
     return <>{children(fieldWithComponents)}</>
   }
