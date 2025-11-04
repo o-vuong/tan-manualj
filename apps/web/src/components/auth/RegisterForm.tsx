@@ -2,10 +2,7 @@ import { useCallback } from 'react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
-import {
-  useAppForm,
-  createAppForm,
-} from '../ui/tanstack-form-field'
+import { useAppForm, createAppForm } from '../ui/tanstack-form-field'
 import { z } from 'zod'
 
 interface RegisterFormProps {
@@ -111,7 +108,11 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                 </field.Field>
               )}
             </formComponents.AppField>
-            <Button type="submit" className="w-full" disabled={isLoading || form.state.isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isLoading || form.state.isSubmitting}
+            >
               {isLoading || form.state.isSubmitting ? 'Creating account...' : 'Create Account'}
             </Button>
             {onSwitchToLogin && (

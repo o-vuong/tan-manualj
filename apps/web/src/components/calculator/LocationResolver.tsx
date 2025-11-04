@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { Input } from '../ui/input'
 import { Button } from '../ui/button'
-import { resolveLocation } from '../../routes/api/location/resolve'
+import { useResolveLocationMutation } from '../../lib/query/hooks/use-location'
 
 interface LocationResolverProps {
   onLocationResolved: (data: {
@@ -15,27 +15,24 @@ interface LocationResolverProps {
 
 export function LocationResolver({ onLocationResolved, initialZip = '' }: LocationResolverProps) {
   const [zip, setZip] = useState(initialZip)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const resolveMutation = useResolveLocationMutation()
 
   const handleResolve = async () => {
     if (!zip) {
-      setError('Please enter a ZIP code')
       return
     }
 
-    setIsLoading(true)
-    setError(null)
-
     try {
-      const result = await resolveLocation({ data: { zip } })
+      const result = await resolveMutation.mutateAsync({ zip })
       onLocationResolved(result)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to resolve location')
-    } finally {
-      setIsLoading(false)
+    } catch (error) {
+      // Error is handled by TanStack Query
+      console.error('Failed to resolve location:', error)
     }
   }
+
+  const isLoading = resolveMutation.isPending
+  const error = resolveMutation.error
 
   return (
     <Card>
@@ -48,7 +45,7 @@ export function LocationResolver({ onLocationResolved, initialZip = '' }: Locati
       <CardContent className="space-y-4">
         {error && (
           <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-            {error}
+            {error instanceof Error ? error.message : 'Failed to resolve location'}
           </div>
         )}
         <div className="flex gap-2">

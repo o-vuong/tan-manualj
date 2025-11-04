@@ -6,6 +6,8 @@ import {
   HeadContent,
   Scripts,
 } from '@tanstack/react-router'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createQueryClient } from '../lib/query/query-client'
 import '../index.css'
 
 export const Route = createRootRoute({
@@ -26,11 +28,16 @@ export const Route = createRootRoute({
   component: RootComponent,
 })
 
+// Create a singleton query client
+const queryClient = createQueryClient()
+
 function RootComponent() {
   return (
-    <RootDocument>
-      <Outlet />
-    </RootDocument>
+    <QueryClientProvider client={queryClient}>
+      <RootDocument>
+        <Outlet />
+      </RootDocument>
+    </QueryClientProvider>
   )
 }
 
