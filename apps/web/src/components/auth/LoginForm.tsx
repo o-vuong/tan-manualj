@@ -2,10 +2,7 @@ import { useCallback } from 'react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
-import {
-  useAppForm,
-  createAppForm,
-} from '../ui/tanstack-form-field'
+import { useAppForm, createAppForm } from '../ui/tanstack-form-field'
 import { z } from 'zod'
 
 interface LoginFormProps {
@@ -91,7 +88,11 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
                 </field.Field>
               )}
             </formComponents.AppField>
-            <Button type="submit" className="w-full" disabled={isLoading || form.state.isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isLoading || form.state.isSubmitting}
+            >
               {isLoading || form.state.isSubmitting ? 'Signing in...' : 'Sign In'}
             </Button>
             {onSwitchToRegister && (
@@ -112,4 +113,3 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
     </Card>
   )
 }
-
