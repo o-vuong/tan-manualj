@@ -27,7 +27,7 @@ export function createAppForm<TFormData>(form: FormApi<TFormData, any>) {
     // Use the useField hook from TanStack Form
     const field = useField({
       name: name as any,
-      formApi: form,
+      form: form,
     })
 
     // Attach Field sub-components to the field API
