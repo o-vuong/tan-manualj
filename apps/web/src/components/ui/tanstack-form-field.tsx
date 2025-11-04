@@ -30,27 +30,10 @@ export function AppField<TFormData, TFieldValue>({
 }) {
   // Use form.Field component pattern instead of useField hook
   // This ensures proper form context and store access
-  // Add safety check for SSR where field.state might not be initialized
   return (
     <form.Field
       name={name as any}
       children={(field) => {
-        // Ensure field.state exists (may be undefined during SSR)
-        if (!field || !field.state) {
-          // Return a minimal field object for SSR
-          const safeField = {
-            state: { value: undefined },
-            handleChange: () => {},
-            handleBlur: () => {},
-            Field,
-            FieldLabel,
-            FieldControl,
-            FieldDescription,
-            FieldError,
-          } as any
-          return <>{children(safeField)}</>
-        }
-
         // Attach Field sub-components to the field API
         const fieldWithComponents = {
           ...field,

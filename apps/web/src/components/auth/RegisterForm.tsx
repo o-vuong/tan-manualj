@@ -59,8 +59,8 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                   <field.FieldControl>
                     <Input
                       placeholder="John Doe"
-                      value={field.state?.value || ''}
-                      onChange={e => field.handleChange(e.target.value)}
+                      value={(field.state?.value ?? '') as string}
+                      onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
                     />
@@ -77,8 +77,8 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                     <Input
                       type="email"
                       placeholder="you@example.com"
-                      value={field.state?.value || ''}
-                      onChange={e => field.handleChange(e.target.value)}
+                      value={(field.state?.value ?? '') as string}
+                      onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
                     />
@@ -95,8 +95,8 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                     <Input
                       type="password"
                       placeholder="••••••••"
-                      value={field.state?.value || ''}
-                      onChange={e => field.handleChange(e.target.value)}
+                      value={(field.state?.value ?? '') as string}
+                      onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
                     />
