@@ -24,23 +24,26 @@ export function createAppForm<TFormData>(form: FormApi<TFormData, any>) {
       FieldError: typeof FieldError
     }) => React.ReactNode
   }) => {
-    // Use the useField hook from TanStack Form
-    const field = useField({
-      name: name as any,
-      form: form,
-    })
+    // Use form.Field component pattern instead of useField hook
+    // This ensures proper form context and store access
+    return (
+      <form.Field
+        name={name as any}
+        children={(field) => {
+          // Attach Field sub-components to the field API
+          const fieldWithComponents = {
+            ...field,
+            Field,
+            FieldLabel,
+            FieldControl,
+            FieldDescription,
+            FieldError,
+          } as any
 
-    // Attach Field sub-components to the field API
-    const fieldWithComponents = React.useMemo(() => ({
-      ...field,
-      Field,
-      FieldLabel,
-      FieldControl,
-      FieldDescription,
-      FieldError,
-    }), [field]) as any
-
-    return <>{children(fieldWithComponents)}</>
+          return <>{children(fieldWithComponents)}</>
+        }}
+      />
+    )
   }
 
   return {
