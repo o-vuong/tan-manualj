@@ -16,10 +16,12 @@
     "baseUrl": ".",
     "paths": {
       "~/*": ["./src/*"],
+      "@calc-engine": ["../../packages/calc-engine/src/index.ts"],
       "@calc-engine/*": ["../../packages/calc-engine/src/*"],
+      "@shared-types": ["../../packages/shared-types/index.ts"],
       "@shared-types/*": ["../../packages/shared-types/*"],
-      "@shared-schemas/*": ["../../packages/shared-schemas/*"],
-      "@ui/*": ["../../packages/ui/*"]
+      "@shared-schemas": ["../../packages/shared-schemas/index.ts"],
+      "@shared-schemas/*": ["../../packages/shared-schemas/*"]
     }
   },
   "include": ["src/**/*"],
