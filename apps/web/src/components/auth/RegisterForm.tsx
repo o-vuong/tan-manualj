@@ -9,11 +9,7 @@ interface RegisterFormProps {
   isLoading?: boolean
 }
 
-export function RegisterForm({
-  onSubmit,
-  onSwitchToLogin,
-  isLoading = false,
-}: RegisterFormProps) {
+export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: RegisterFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -39,9 +35,7 @@ export function RegisterForm({
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-              {error}
-            </div>
+            <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">{error}</div>
           )}
           <div className="space-y-2">
             <label htmlFor="name" className="text-sm font-medium">
@@ -105,4 +99,3 @@ export function RegisterForm({
     </Card>
   )
 }
-
