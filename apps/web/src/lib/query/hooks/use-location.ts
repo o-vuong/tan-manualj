@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { resolveLocation } from '../../../routes/api/location/resolve'
+import { resolveLocation } from '../../api/location/resolve'
 import type { LocationResolveResponse } from '@shared-types'
 
 interface ResolveLocationInput {

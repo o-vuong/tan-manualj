@@ -1,8 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { LocationResolveResponseSchema } from '@shared-schemas'
-import { geocodeLocation, getClimateVariables } from '../../lib/location/geocoder'
-import { getCached, setCached, getZipCacheKey, getGeohashCacheKey } from '../../lib/location/cache'
+import { geocodeLocation, getClimateVariables } from '../../location/geocoder'
+import { getCached, setCached, getZipCacheKey, getGeohashCacheKey } from '../../location/cache'
 
 const resolveInputSchema = z.object({
   zip: z
@@ -58,3 +58,4 @@ export const resolveLocation = createServerFn({
 
     return LocationResolveResponseSchema.parse(climateData)
   })
+

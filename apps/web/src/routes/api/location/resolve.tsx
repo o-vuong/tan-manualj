@@ -4,7 +4,7 @@
  */
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { resolveLocation as resolveLocationImpl } from '../../../lib/location/resolve'
+import { resolveLocation as resolveLocationImpl } from '../../../lib/api/location/resolve'
 import type { LocationResolveResponse } from '@shared-types'
 
 export const Route = createFileRoute('/api/location/resolve')({
