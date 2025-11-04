@@ -1,0 +1,127 @@
+{
+  "name": "Small Reference Dwelling",
+  "description": "1000 sqft single-story home",
+  "inputs": {
+    "location": {
+      "zip": "30301",
+      "climateRefId": "atlanta-ga"
+    },
+    "rooms": [
+      {
+        "id": "1",
+        "name": "Living Room",
+        "area": 200,
+        "height": 9
+      },
+      {
+        "id": "2",
+        "name": "Bedroom 1",
+        "area": 150,
+        "height": 9
+      },
+      {
+        "id": "3",
+        "name": "Bedroom 2",
+        "area": 120,
+        "height": 9
+      },
+      {
+        "id": "4",
+        "name": "Kitchen",
+        "area": 100,
+        "height": 9
+      },
+      {
+        "id": "5",
+        "name": "Bathroom",
+        "area": 50,
+        "height": 9
+      },
+      {
+        "id": "6",
+        "name": "Hallway",
+        "area": 80,
+        "height": 9
+      },
+      {
+        "id": "7",
+        "name": "Other",
+        "area": 300,
+        "height": 9
+      }
+    ],
+    "assemblies": {
+      "walls": [
+        {
+          "id": "wall-1",
+          "area": 400,
+          "rValue": 13,
+          "orientation": "N"
+        },
+        {
+          "id": "wall-2",
+          "area": 400,
+          "rValue": 13,
+          "orientation": "S"
+        },
+        {
+          "id": "wall-3",
+          "area": 300,
+          "rValue": 13,
+          "orientation": "E"
+        },
+        {
+          "id": "wall-4",
+          "area": 300,
+          "rValue": 13,
+          "orientation": "W"
+        }
+      ],
+      "windows": [
+        {
+          "id": "window-1",
+          "area": 40,
+          "shgc": 0.4,
+          "orientation": "S"
+        },
+        {
+          "id": "window-2",
+          "area": 20,
+          "shgc": 0.4,
+          "orientation": "N"
+        }
+      ],
+      "roof": {
+        "area": 1000,
+        "rValue": 30
+      },
+      "floor": {
+        "area": 1000,
+        "rValue": 10
+      }
+    },
+    "infiltration": {
+      "class": "Average",
+      "airChangesPerHour": 0.5
+    },
+    "internalGains": {
+      "occupants": 2,
+      "lighting": 500,
+      "appliances": 300
+    },
+    "setpoints": {
+      "heating": 70,
+      "cooling": 75
+    }
+  },
+  "expected": {
+    "coolingBTUh": 24000,
+    "heatingBTUh": 30000,
+    "sensibleBTUh": 20000,
+    "latentBTUh": 4000,
+    "tonnage": 2.0,
+    "cfm": 800
+  },
+  "tolerance": 0.01
+}
+
