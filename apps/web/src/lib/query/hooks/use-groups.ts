@@ -1,5 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Group } from '@prisma/client'
+import {
+  getGroup,
+  listGroups,
+  createGroup,
+  updateGroup,
+  deleteGroup,
+} from '../../api/groups'
 
 /**
  * Query key factory for groups
@@ -20,8 +27,8 @@ export function useGroup(id: string | null, enabled = true) {
     queryKey: groupKeys.detail(id || ''),
     queryFn: async () => {
       if (!id) return null
-      // TODO: Implement API call to fetch group
-      return null
+      const result = await getGroup({ data: { id } })
+      return result
     },
     enabled: enabled && !!id,
   })
@@ -34,8 +41,8 @@ export function useGroups(filters?: Record<string, unknown>) {
   return useQuery<Group[]>({
     queryKey: groupKeys.list(filters || {}),
     queryFn: async () => {
-      // TODO: Implement API call to list groups
-      return []
+      const result = await listGroups({ request: new Request('http://localhost') as any })
+      return result
     },
   })
 }
@@ -47,9 +54,9 @@ export function useCreateGroup() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: Partial<Group>) => {
-      // TODO: Implement API call to create group
-      return {} as Group
+    mutationFn: async (data: Parameters<typeof createGroup>[0]['data']) => {
+      const result = await createGroup({ data })
+      return result
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: groupKeys.lists() })
@@ -64,9 +71,9 @@ export function useUpdateGroup() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<Group> }) => {
-      // TODO: Implement API call to update group
-      return {} as Group
+    mutationFn: async ({ id, data }: { id: string; data: Parameters<typeof updateGroup>[0]['data']['data'] }) => {
+      const result = await updateGroup({ data: { id, data } })
+      return result
     },
     onSuccess: (data, variables) => {
       queryClient.setQueryData(groupKeys.detail(variables.id), data)
@@ -83,7 +90,7 @@ export function useDeleteGroup() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      // TODO: Implement API call to delete group
+      await deleteGroup({ data: { id } })
       return id
     },
     onSuccess: (id) => {

@@ -1,5 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Project } from '@prisma/client'
+import {
+  getProject,
+  listProjects,
+  createProject,
+  updateProject,
+  deleteProject,
+} from '../../api/projects'
 
 /**
  * Query key factory for projects
@@ -20,8 +27,8 @@ export function useProject(id: string | null, enabled = true) {
     queryKey: projectKeys.detail(id || ''),
     queryFn: async () => {
       if (!id) return null
-      // TODO: Implement API call to fetch project
-      return null
+      const result = await getProject({ data: { id } })
+      return result
     },
     enabled: enabled && !!id,
   })
@@ -34,8 +41,8 @@ export function useProjects(filters?: Record<string, unknown>) {
   return useQuery<Project[]>({
     queryKey: projectKeys.list(filters || {}),
     queryFn: async () => {
-      // TODO: Implement API call to list projects
-      return []
+      const result = await listProjects({ data: filters || {} })
+      return result
     },
   })
 }
@@ -47,9 +54,9 @@ export function useCreateProject() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: Partial<Project>) => {
-      // TODO: Implement API call to create project
-      return {} as Project
+    mutationFn: async (data: Parameters<typeof createProject>[0]['data']) => {
+      const result = await createProject({ data })
+      return result
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: projectKeys.lists() })
@@ -64,9 +71,9 @@ export function useUpdateProject() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<Project> }) => {
-      // TODO: Implement API call to update project
-      return {} as Project
+    mutationFn: async ({ id, data }: { id: string; data: Parameters<typeof updateProject>[0]['data']['data'] }) => {
+      const result = await updateProject({ data: { id, data } })
+      return result
     },
     onSuccess: (data, variables) => {
       queryClient.setQueryData(projectKeys.detail(variables.id), data)
@@ -83,7 +90,7 @@ export function useDeleteProject() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      // TODO: Implement API call to delete project
+      await deleteProject({ data: { id } })
       return id
     },
     onSuccess: (id) => {

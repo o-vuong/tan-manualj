@@ -1,5 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Calculation } from '@prisma/client'
+import {
+  getCalculation,
+  listCalculations,
+  createCalculation,
+  updateCalculation,
+  deleteCalculation,
+} from '../../api/calculations'
 
 /**
  * Query key factory for calculations
@@ -20,10 +27,8 @@ export function useCalculation(id: string | null, enabled = true) {
     queryKey: calculationKeys.detail(id || ''),
     queryFn: async () => {
       if (!id) return null
-      // TODO: Implement API call to fetch calculation
-      // const response = await fetch(`/api/calculations/${id}`)
-      // return response.json()
-      return null
+      const result = await getCalculation({ data: { id } })
+      return result
     },
     enabled: enabled && !!id,
   })
@@ -36,10 +41,8 @@ export function useCalculations(filters?: Record<string, unknown>) {
   return useQuery<Calculation[]>({
     queryKey: calculationKeys.list(filters || {}),
     queryFn: async () => {
-      // TODO: Implement API call to list calculations
-      // const response = await fetch(`/api/calculations?${new URLSearchParams(filters)}`)
-      // return response.json()
-      return []
+      const result = await listCalculations({ data: filters || {} })
+      return result
     },
   })
 }
@@ -51,11 +54,9 @@ export function useCreateCalculation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: Partial<Calculation>) => {
-      // TODO: Implement API call to create calculation
-      // const response = await fetch('/api/calculations', { method: 'POST', body: JSON.stringify(data) })
-      // return response.json()
-      return {} as Calculation
+    mutationFn: async (data: Parameters<typeof createCalculation>[0]['data']) => {
+      const result = await createCalculation({ data })
+      return result
     },
     onSuccess: () => {
       // Invalidate calculations list
@@ -71,11 +72,9 @@ export function useUpdateCalculation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<Calculation> }) => {
-      // TODO: Implement API call to update calculation
-      // const response = await fetch(`/api/calculations/${id}`, { method: 'PATCH', body: JSON.stringify(data) })
-      // return response.json()
-      return {} as Calculation
+    mutationFn: async ({ id, data }: { id: string; data: Parameters<typeof updateCalculation>[0]['data']['data'] }) => {
+      const result = await updateCalculation({ data: { id, data } })
+      return result
     },
     onSuccess: (data, variables) => {
       // Update cached calculation
@@ -94,8 +93,7 @@ export function useDeleteCalculation() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      // TODO: Implement API call to delete calculation
-      // await fetch(`/api/calculations/${id}`, { method: 'DELETE' })
+      await deleteCalculation({ data: { id } })
       return id
     },
     onSuccess: (id) => {
