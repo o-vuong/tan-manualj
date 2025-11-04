@@ -42,24 +42,28 @@ export function calculateManualJ(inputs: ManualJInputs): CalculationResults {
 
   // Conduction losses/gains for cooling
   let coolingConduction = 0
-  for (const wall of assemblies.walls) {
-    coolingConduction += conductionBTUh({
-      area: wall.area,
-      deltaT: coolingDeltaT,
-      rValue: wall.rValue,
-    })
+  if (assemblies.walls && Array.isArray(assemblies.walls)) {
+    for (const wall of assemblies.walls) {
+      coolingConduction += conductionBTUh({
+        area: wall.area,
+        deltaT: coolingDeltaT,
+        rValue: wall.rValue,
+      })
+    }
   }
 
   // Solar gains for cooling
   let coolingSolar = 0
-  for (const window of assemblies.windows) {
-    // SHGF varies by orientation - simplified here
-    const shgf = getSHGF(window.orientation)
-    coolingSolar += solarGainBTUh({
-      area: window.area,
-      shgc: window.shgc,
-      shgf,
-    })
+  if (assemblies.windows && Array.isArray(assemblies.windows)) {
+    for (const window of assemblies.windows) {
+      // SHGF varies by orientation - simplified here
+      const shgf = getSHGF(window.orientation)
+      coolingSolar += solarGainBTUh({
+        area: window.area,
+        shgc: window.shgc,
+        shgf,
+      })
+    }
   }
 
   // Infiltration for cooling
@@ -92,12 +96,14 @@ export function calculateManualJ(inputs: ManualJInputs): CalculationResults {
 
   // Conduction losses for heating
   let heatingConduction = 0
-  for (const wall of assemblies.walls) {
-    heatingConduction += conductionBTUh({
-      area: wall.area,
-      deltaT: heatingDeltaT,
-      rValue: wall.rValue,
-    })
+  if (assemblies.walls && Array.isArray(assemblies.walls)) {
+    for (const wall of assemblies.walls) {
+      heatingConduction += conductionBTUh({
+        area: wall.area,
+        deltaT: heatingDeltaT,
+        rValue: wall.rValue,
+      })
+    }
   }
 
   // Infiltration for heating

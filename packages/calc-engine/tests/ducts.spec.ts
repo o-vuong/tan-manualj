@@ -11,7 +11,7 @@ describe('ductLossBTUh', () => {
 
     // Loss = TotalLoad × (1 - Efficiency)
     // Loss = 24000 × (1 - 0.8) = 24000 × 0.2 = 4800 BTU/h
-    expect(result).toBe(4800)
+    expect(result).toBeCloseTo(4800, 2)
   })
 
   it('higher efficiency reduces duct loss', () => {

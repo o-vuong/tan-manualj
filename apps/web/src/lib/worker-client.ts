@@ -35,16 +35,15 @@ export class ManualJWorkerClient {
 
   private initializeWorker() {
     try {
-      this.worker = new Worker(
-        new URL('../workers/manualj.worker.ts', import.meta.url),
-        { type: 'module' }
-      )
+      this.worker = new Worker(new URL('../workers/manualj.worker.ts', import.meta.url), {
+        type: 'module',
+      })
 
       this.worker.addEventListener('message', (event: MessageEvent<WorkerResponse>) => {
         this.handleWorkerMessage(event.data)
       })
 
-      this.worker.addEventListener('error', (error) => {
+      this.worker.addEventListener('error', error => {
         console.error('Worker error:', error)
         this.rejectAllPending(new Error('Worker error'))
       })
@@ -84,10 +83,7 @@ export class ManualJWorkerClient {
    * @param timeoutMs Timeout in milliseconds (default: 30000)
    * @returns Promise with calculation results
    */
-  async calculate(
-    inputs: ManualJInputs,
-    timeoutMs: number = 30000
-  ): Promise<CalculationResults> {
+  async calculate(inputs: ManualJInputs, timeoutMs: number = 30000): Promise<CalculationResults> {
     if (!this.worker) {
       throw new Error('Worker not initialized')
     }
@@ -167,4 +163,3 @@ export async function runManualJ(
   const client = getWorkerClient()
   return client.calculate(inputs, timeoutMs)
 }
-
