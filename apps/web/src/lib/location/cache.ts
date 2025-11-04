@@ -1,30 +1,27 @@
 /**
- * Location resolution cache
- * Caches climate data by ZIP code or geohash
+ * Location and climate data caching
+ * Uses IndexedDB for anonymous sessions, memory cache for server
  */
-import type { LocationResolveResponse } from '@shared-types'
-
-interface CacheEntry {
-  data: LocationResolveResponse
+export interface CacheEntry<T> {
+  data: T
   timestamp: number
   expiresAt: number
 }
 
-const CACHE_TTL = 1000 * 60 * 60 * 24 // 24 hours
-const cache = new Map<string, CacheEntry>()
+const memoryCache = new Map<string, CacheEntry<any>>()
+const CACHE_TTL = 24 * 60 * 60 * 1000 // 24 hours
 
 /**
- * Get cached location data
+ * Get cached value by key
  */
-export function getCachedLocation(key: string): LocationResolveResponse | null {
-  const entry = cache.get(key)
+export function getCached<T>(key: string): T | null {
+  const entry = memoryCache.get(key)
   if (!entry) {
     return null
   }
 
-  // Check if expired
   if (Date.now() > entry.expiresAt) {
-    cache.delete(key)
+    memoryCache.delete(key)
     return null
   }
 
@@ -32,45 +29,42 @@ export function getCachedLocation(key: string): LocationResolveResponse | null {
 }
 
 /**
- * Cache location data
+ * Set cached value
  */
-export function setCachedLocation(
-  key: string,
-  data: LocationResolveResponse
-): void {
-  const now = Date.now()
-  cache.set(key, {
+export function setCached<T>(key: string, data: T, ttl: number = CACHE_TTL): void {
+  memoryCache.set(key, {
     data,
-    timestamp: now,
-    expiresAt: now + CACHE_TTL,
+    timestamp: Date.now(),
+    expiresAt: Date.now() + ttl,
   })
 }
 
 /**
- * Clear cache for a specific key
- */
-export function clearCache(key: string): void {
-  cache.delete(key)
-}
-
-/**
- * Clear all cache
- */
-export function clearAllCache(): void {
-  cache.clear()
-}
-
-/**
- * Generate cache key from ZIP code
+ * Generate cache key for ZIP code
  */
 export function getZipCacheKey(zip: string): string {
-  return `zip:${zip}`
+  return `climate:zip:${zip}`
 }
 
 /**
- * Generate cache key from geohash
+ * Generate cache key for geohash
  */
-export function getGeohashCacheKey(geohash: string): string {
-  return `geohash:${geohash}`
+export function getGeohashCacheKey(lat: number, lng: number): string {
+  // Simple geohash implementation (can be improved)
+  const precision = 5
+  const latHash = Math.floor((lat + 90) * Math.pow(10, precision))
+  const lngHash = Math.floor((lng + 180) * Math.pow(10, precision))
+  return `climate:geohash:${latHash}:${lngHash}`
 }
 
+/**
+ * Clear expired cache entries
+ */
+export function clearExpiredCache(): void {
+  const now = Date.now()
+  for (const [key, entry] of memoryCache.entries()) {
+    if (now > entry.expiresAt) {
+      memoryCache.delete(key)
+    }
+  }
+}

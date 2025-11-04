@@ -1,28 +1,57 @@
-/**
- * Location resolution API route
- * TanStack Start server function
- */
 import { createServerFn } from '@tanstack/react-start'
-import { resolveLocation as resolveLocationImpl } from '../../../lib/location/resolve'
-import type { LocationResolveResponse } from '@shared-types'
+import { z } from 'zod'
+import { LocationResolveResponseSchema } from '@shared-schemas'
+import { geocodeLocation, getClimateVariables } from '../../lib/location/geocoder'
+import { getCached, setCached, getZipCacheKey, getGeohashCacheKey } from '../../lib/location/cache'
 
-export interface ResolveLocationInput {
-  zip?: string
-  address?: string
-  lat?: number
-  lng?: number
-}
+const resolveInputSchema = z.object({
+  zip: z.string().regex(/^\d{5}(-\d{4})?$/).optional(),
+  lat: z.number().optional(),
+  lng: z.number().optional(),
+})
 
+/**
+ * Location resolution API endpoint
+ * Resolves location to climate variables
+ * Caches results by ZIP or geohash
+ */
 export const resolveLocation = createServerFn({
   method: 'POST',
-}).inputValidator((data: ResolveLocationInput) => data)
+})
+  .inputValidator((d: unknown) => {
+    return resolveInputSchema.parse(d)
+  })
   .handler(async ({ data }) => {
-    try {
-      const result = await resolveLocationImpl(data)
-      return result
-    } catch (error) {
-      throw new Error(
-        error instanceof Error ? error.message : 'Failed to resolve location'
-      )
+    // Check cache first
+    let cacheKey: string | null = null
+    if (data.zip) {
+      cacheKey = getZipCacheKey(data.zip)
+      const cached = getCached(cacheKey)
+      if (cached) {
+        return LocationResolveResponseSchema.parse(cached)
+      }
+    } else if (data.lat && data.lng) {
+      cacheKey = getGeohashCacheKey(data.lat, data.lng)
+      const cached = getCached(cacheKey)
+      if (cached) {
+        return LocationResolveResponseSchema.parse(cached)
+      }
     }
+
+    // Geocode location
+    const geocodeResult = await geocodeLocation({
+      zip: data.zip,
+      lat: data.lat,
+      lng: data.lng,
+    })
+
+    // Get climate variables
+    const climateData = await getClimateVariables(geocodeResult.zip)
+
+    // Cache result
+    if (cacheKey) {
+      setCached(cacheKey, climateData)
+    }
+
+    return LocationResolveResponseSchema.parse(climateData)
   })
