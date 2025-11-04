@@ -1,5 +1,5 @@
 /**
- * Database client singleton
+ * Database client
  */
 import { PrismaClient } from '@prisma/client'
 
@@ -16,4 +16,3 @@ export const prisma =
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma
 }
-

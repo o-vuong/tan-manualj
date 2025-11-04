@@ -3,6 +3,7 @@
  */
 import { betterAuth } from 'better-auth'
 import { prisma } from '../db'
+import { env } from '../env'
 
 export const auth = betterAuth({
   database: {
@@ -23,18 +24,27 @@ export const auth = betterAuth({
   },
   // OAuth providers (optional)
   socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    },
-    github: {
-      clientId: process.env.GITHUB_CLIENT_ID,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET,
-    },
+    ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: env.GOOGLE_CLIENT_ID,
+            clientSecret: env.GOOGLE_CLIENT_SECRET,
+          },
+        }
+      : {}),
+    ...(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
+      ? {
+          github: {
+            clientId: env.GITHUB_CLIENT_ID,
+            clientSecret: env.GITHUB_CLIENT_SECRET,
+          },
+        }
+      : {}),
   },
   // Base URL
-  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
+  baseURL: env.BETTER_AUTH_URL,
   basePath: '/api/auth',
+  secret: env.BETTER_AUTH_SECRET,
 })
 
 export type Auth = typeof auth

@@ -55,5 +55,8 @@
     "tsx": "^4.20.6",
     "vitest": "^4.0.7",
     "zod": "^4.1.12"
+  },
+  "dependencies": {
+    "better-auth": "^1.3.34"
   }
 }

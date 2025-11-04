@@ -5,7 +5,10 @@ import { geocodeLocation, getClimateVariables } from '../../lib/location/geocode
 import { getCached, setCached, getZipCacheKey, getGeohashCacheKey } from '../../lib/location/cache'
 
 const resolveInputSchema = z.object({
-  zip: z.string().regex(/^\d{5}(-\d{4})?$/).optional(),
+  zip: z
+    .string()
+    .regex(/^\d{5}(-\d{4})?$/)
+    .optional(),
   lat: z.number().optional(),
   lng: z.number().optional(),
 })
