@@ -1,0 +1,14 @@
+{
+  "name": "@shared-schemas",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  }
+}
+
