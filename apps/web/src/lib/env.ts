@@ -43,15 +43,28 @@ function getEnv(): Env {
   } catch (error) {
     if (error instanceof z.ZodError) {
       // Safely extract error messages
-      const missing = error.errors && Array.isArray(error.errors)
-        ? error.errors
-            .map(e => (e.path && Array.isArray(e.path) ? e.path.join('.') : e.message || 'unknown'))
-            .filter(Boolean)
-            .join(', ')
-        : 'unknown errors'
+      const errors = error.errors && Array.isArray(error.errors) ? error.errors : []
+      const missing = errors
+        .map(e => {
+          const path = e.path && Array.isArray(e.path) && e.path.length > 0 
+            ? e.path.join('.') 
+            : null
+          const message = e.message || 'invalid'
+          return path || message
+        })
+        .filter(Boolean)
+        .join(', ')
+      
+      const errorMessage = errors.length > 0 
+        ? `Missing or invalid environment variables: ${missing}`
+        : 'Unknown environment variable validation error'
+      
+      console.error('Environment variable validation failed:', error.errors)
       throw new Error(
-        `Missing or invalid environment variables: ${missing}\n` +
-        `Please check your .env file or .env.example for required variables.`
+        `${errorMessage}\n` +
+        `Required variables: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL\n` +
+        `Please create a .env file in the project root with these variables.\n` +
+        `You can copy .env.example to .env and fill in the values.`
       )
     }
     throw error
