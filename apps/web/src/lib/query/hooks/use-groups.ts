@@ -41,6 +41,7 @@ export function useGroups(filters?: Record<string, unknown>) {
   return useQuery<Group[]>({
     queryKey: groupKeys.list(filters || {}),
     queryFn: async () => {
+      // listGroups doesn't take data parameter, it uses request headers
       const result = await listGroups({ request: new Request('http://localhost') as any })
       return result
     },

@@ -16,6 +16,7 @@
     "baseUrl": ".",
     "paths": {
       "~/*": ["./src/*"],
+      "@/*": ["./*"],
       "@calc-engine": ["../../packages/calc-engine/src/index.ts"],
       "@calc-engine/*": ["../../packages/calc-engine/src/*"],
       "@shared-types": ["../../packages/shared-types/index.ts"],
