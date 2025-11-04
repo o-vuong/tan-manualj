@@ -1,4 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { PageWrapper } from '../components/layout/PageWrapper'
+import { Hero } from '../components/marketing/Hero'
+import { Features } from '../components/marketing/Features'
+import { Benefits } from '../components/marketing/Benefits'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -6,10 +10,11 @@ export const Route = createFileRoute('/')({
 
 function Home() {
   return (
-    <div className="p-8">
-      <h1 className="text-3xl font-bold">Manual J HVAC Load Calculator</h1>
-      <p className="mt-4 text-gray-600">Welcome to the Manual J v8 Load Calculator</p>
-    </div>
+    <PageWrapper>
+      <Hero />
+      <Features />
+      <Benefits />
+    </PageWrapper>
   )
 }
 
