@@ -7,48 +7,57 @@ import { Label } from './label'
 // Re-export TanStack Form types for convenience
 export type { FieldApi, FormApi, Validator }
 
-// Form wrapper component - creates a render prop pattern
+// AppForm wrapper component - Fast Refresh compatible
+export function AppForm({ children }: { children: React.ReactNode }) {
+  return <>{children}</>
+}
+
+// AppField component - Fast Refresh compatible
+export function AppField<TFormData, TFieldValue>({
+  form,
+  name,
+  children,
+}: {
+  form: FormApi<TFormData, any>
+  name: keyof TFormData | string
+  children: (field: FieldApi<TFieldValue, TFormData, any, any> & {
+    Field: typeof Field
+    FieldLabel: typeof FieldLabel
+    FieldControl: typeof FieldControl
+    FieldDescription: typeof FieldDescription
+    FieldError: typeof FieldError
+  }) => React.ReactNode
+}) {
+  // Use form.Field component pattern instead of useField hook
+  // This ensures proper form context and store access
+  return (
+    <form.Field
+      name={name as any}
+      children={(field) => {
+        // Attach Field sub-components to the field API
+        const fieldWithComponents = {
+          ...field,
+          Field,
+          FieldLabel,
+          FieldControl,
+          FieldDescription,
+          FieldError,
+        } as any
+
+        return <>{children(fieldWithComponents)}</>
+      }}
+    />
+  )
+}
+
+// Legacy factory function for backward compatibility
+// Note: This triggers Fast Refresh warning but kept for compatibility
 export function createAppForm<TFormData>(form: FormApi<TFormData, any>) {
-  const AppFormWrapper = ({ children }: { children: React.ReactNode }) => <>{children}</>
-
-  const AppFieldWrapper = <TFieldValue,>({
-    name,
-    children,
-  }: {
-    name: keyof TFormData | string
-    children: (field: FieldApi<TFieldValue, TFormData, any, any> & {
-      Field: typeof Field
-      FieldLabel: typeof FieldLabel
-      FieldControl: typeof FieldControl
-      FieldDescription: typeof FieldDescription
-      FieldError: typeof FieldError
-    }) => React.ReactNode
-  }) => {
-    // Use form.Field component pattern instead of useField hook
-    // This ensures proper form context and store access
-    return (
-      <form.Field
-        name={name as any}
-        children={(field) => {
-          // Attach Field sub-components to the field API
-          const fieldWithComponents = {
-            ...field,
-            Field,
-            FieldLabel,
-            FieldControl,
-            FieldDescription,
-            FieldError,
-          } as any
-
-          return <>{children(fieldWithComponents)}</>
-        }}
-      />
-    )
-  }
-
   return {
-    AppForm: AppFormWrapper,
-    AppField: AppFieldWrapper,
+    AppForm,
+    AppField: (props: Omit<Parameters<typeof AppField>[0], 'form'>) => (
+      <AppField form={form} {...props} />
+    ),
   }
 }
 

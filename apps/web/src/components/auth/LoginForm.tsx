@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
-import { useAppForm, createAppForm } from '../ui/tanstack-form-field'
+import { useAppForm, AppForm, AppField } from '../ui/tanstack-form-field'
 import { z } from 'zod'
 
 interface LoginFormProps {
@@ -32,8 +32,6 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
     },
   })
 
-  const formComponents = createAppForm(form)
-
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault()
@@ -50,9 +48,9 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
         <CardDescription>Enter your credentials to access your account</CardDescription>
       </CardHeader>
       <CardContent>
-        <formComponents.AppForm>
+        <AppForm>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <formComponents.AppField name="email">
+            <AppField form={form} name="email">
               {field => (
                 <field.Field className="space-y-1.5">
                   <field.FieldLabel>Email</field.FieldLabel>
@@ -69,8 +67,8 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
                   <field.FieldError />
                 </field.Field>
               )}
-            </formComponents.AppField>
-            <formComponents.AppField name="password">
+            </AppField>
+            <AppField form={form} name="password">
               {field => (
                 <field.Field className="space-y-1.5">
                   <field.FieldLabel>Password</field.FieldLabel>
@@ -87,7 +85,7 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
                   <field.FieldError />
                 </field.Field>
               )}
-            </formComponents.AppField>
+            </AppField>
             <Button
               type="submit"
               className="w-full"
@@ -108,7 +106,7 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
               </div>
             )}
           </form>
-        </formComponents.AppForm>
+        </AppForm>
       </CardContent>
     </Card>
   )
