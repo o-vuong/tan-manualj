@@ -58,7 +58,7 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
                     <Input
                       type="email"
                       placeholder="you@example.com"
-                      value={field.state.value}
+                      value={field.state?.value || ''}
                       onChange={e => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
@@ -76,7 +76,7 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
                     <Input
                       type="password"
                       placeholder="••••••••"
-                      value={field.state.value}
+                      value={field.state?.value || ''}
                       onChange={e => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
