@@ -4,15 +4,8 @@ const prisma = new PrismaClient()
 
 async function main() {
   // Seed default climate references
-  const atlantaClimate = await prisma.climateRef.upsert({
-    where: {
-      zip_revision: {
-        zip: '30301',
-        revision: '2024.1',
-      },
-    },
-    update: {},
-    create: {
+  const climateRefs = [
+    {
       zip: '30301',
       city: 'Atlanta',
       state: 'GA',
@@ -26,7 +19,48 @@ async function main() {
         designCoolCoincidentWB: 75,
       },
     },
-  })
+    {
+      zip: '10001',
+      city: 'New York',
+      state: 'NY',
+      revision: '2024.1',
+      variables: {
+        designHeatDBF: 10,
+        designCoolDBF: 88,
+        designCoolWB: 73,
+        designHeatWindspeed: 12.0,
+        designCoolWindspeed: 8.0,
+        designCoolCoincidentWB: 73,
+      },
+    },
+    {
+      zip: '90210',
+      city: 'Beverly Hills',
+      state: 'CA',
+      revision: '2024.1',
+      variables: {
+        designHeatDBF: 45,
+        designCoolDBF: 95,
+        designCoolWB: 72,
+        designHeatWindspeed: 8.0,
+        designCoolWindspeed: 6.0,
+        designCoolCoincidentWB: 72,
+      },
+    },
+  ]
+
+  for (const climate of climateRefs) {
+    await prisma.climateRef.upsert({
+      where: {
+        zip_revision: {
+          zip: climate.zip,
+          revision: climate.revision,
+        },
+      },
+      update: {},
+      create: climate,
+    })
+  }
 
   // Seed material constants
   const materialConstants = [

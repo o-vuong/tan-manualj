@@ -71,6 +71,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@prisma/client':
+        specifier: ^6.18.0
+        version: 6.18.0(prisma@6.18.0(typescript@5.9.3))(typescript@5.9.3)
       '@tanstack/react-router':
         specifier: latest
         version: 1.134.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -105,6 +108,19 @@ importers:
       vite-tsconfig-paths:
         specifier: ^5.1.4
         version: 5.1.4(typescript@5.9.3)(vite@7.1.12(@types/node@22.19.0)(jiti@2.6.1)(tsx@4.20.6))
+
+  packages/calc-engine:
+    dependencies:
+      '@shared-schemas':
+        specifier: workspace:*
+        version: link:../shared-schemas
+      '@shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+    devDependencies:
+      vitest:
+        specifier: ^4.0.7
+        version: 4.0.7(@types/node@22.19.0)(@vitest/ui@4.0.7)(jiti@2.6.1)(jsdom@27.1.0)(tsx@4.20.6)
 
   packages/shared-schemas:
     dependencies:

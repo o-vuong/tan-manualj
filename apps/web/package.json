@@ -15,8 +15,9 @@
     "lint:fix": "eslint . --ext .ts,.tsx --fix"
   },
   "dependencies": {
-    "@tanstack/react-start": "latest",
+    "@prisma/client": "^6.18.0",
     "@tanstack/react-router": "latest",
+    "@tanstack/react-start": "latest",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
