@@ -1,0 +1,21 @@
+{
+  "extends": "../../apps/web/tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "baseUrl": ".",
+    "paths": {
+      "@shared-types": ["../shared-types"],
+      "@shared-schemas": ["../shared-schemas"]
+    }
+  },
+  "include": ["src/**/*"],
+  "references": [
+    {
+      "path": "../shared-types"
+    },
+    {
+      "path": "../shared-schemas"
+    }
+  ]
+}
+
