@@ -1,7 +1,12 @@
-import { useState } from 'react'
+import { useCallback } from 'react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
+import {
+  useAppForm,
+  createAppForm,
+} from '../ui/tanstack-form-field'
+import { z } from 'zod'
 
 interface RegisterFormProps {
   onSubmit: (email: string, password: string, name?: string) => Promise<void>
@@ -9,22 +14,39 @@ interface RegisterFormProps {
   isLoading?: boolean
 }
 
+const RegisterSchema = z.object({
+  name: z.string().optional(),
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+})
+
+type RegisterFormData = z.infer<typeof RegisterSchema>
+
 export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: RegisterFormProps) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [name, setName] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
-
-    try {
+  const form = useAppForm<RegisterFormData>({
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+    },
+    validators: {
+      onDynamic: RegisterSchema,
+    },
+    onSubmit: async ({ name, email, password }) => {
       await onSubmit(email, password, name || undefined)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed')
-    }
-  }
+    },
+  })
+
+  const formComponents = createAppForm(form)
+
+  const handleSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      form.handleSubmit()
+    },
+    [form]
+  )
 
   return (
     <Card>
@@ -33,68 +55,79 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
         <CardDescription>Sign up to save and manage your calculations</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">{error}</div>
-          )}
-          <div className="space-y-2">
-            <label htmlFor="name" className="text-sm font-medium">
-              Name (optional)
-            </label>
-            <Input
-              id="name"
-              type="text"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              disabled={isLoading}
-              placeholder="John Doe"
-            />
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium">
-              Email
-            </label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              disabled={isLoading}
-              placeholder="you@example.com"
-            />
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium">
-              Password
-            </label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              disabled={isLoading}
-              placeholder="••••••••"
-              minLength={8}
-            />
-          </div>
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? 'Creating account...' : 'Create Account'}
-          </Button>
-          {onSwitchToLogin && (
-            <div className="text-center text-sm">
-              Already have an account?{' '}
-              <button
-                type="button"
-                onClick={onSwitchToLogin}
-                className="text-primary hover:underline"
-              >
-                Sign in
-              </button>
-            </div>
-          )}
-        </form>
+        <formComponents.AppForm>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <formComponents.AppField name="name">
+              {field => (
+                <field.Field className="space-y-1.5">
+                  <field.FieldLabel>Name (optional)</field.FieldLabel>
+                  <field.FieldControl>
+                    <Input
+                      placeholder="John Doe"
+                      value={field.state.value || ''}
+                      onChange={e => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                      disabled={isLoading}
+                    />
+                  </field.FieldControl>
+                  <field.FieldError />
+                </field.Field>
+              )}
+            </formComponents.AppField>
+            <formComponents.AppField name="email">
+              {field => (
+                <field.Field className="space-y-1.5">
+                  <field.FieldLabel>Email</field.FieldLabel>
+                  <field.FieldControl>
+                    <Input
+                      type="email"
+                      placeholder="you@example.com"
+                      value={field.state.value}
+                      onChange={e => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                      disabled={isLoading}
+                    />
+                  </field.FieldControl>
+                  <field.FieldError />
+                </field.Field>
+              )}
+            </formComponents.AppField>
+            <formComponents.AppField name="password">
+              {field => (
+                <field.Field className="space-y-1.5">
+                  <field.FieldLabel>Password</field.FieldLabel>
+                  <field.FieldControl>
+                    <Input
+                      type="password"
+                      placeholder="••••••••"
+                      value={field.state.value}
+                      onChange={e => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                      disabled={isLoading}
+                    />
+                  </field.FieldControl>
+                  <field.FieldDescription>Must be at least 8 characters</field.FieldDescription>
+                  <field.FieldError />
+                </field.Field>
+              )}
+            </formComponents.AppField>
+            <Button type="submit" className="w-full" disabled={isLoading || form.state.isSubmitting}>
+              {isLoading || form.state.isSubmitting ? 'Creating account...' : 'Create Account'}
+            </Button>
+            {onSwitchToLogin && (
+              <div className="text-center text-sm">
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={onSwitchToLogin}
+                  className="text-primary hover:underline"
+                >
+                  Sign in
+                </button>
+              </div>
+            )}
+          </form>
+        </formComponents.AppForm>
       </CardContent>
     </Card>
   )
