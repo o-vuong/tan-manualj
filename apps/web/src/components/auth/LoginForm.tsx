@@ -59,7 +59,7 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
                       type="email"
                       placeholder="you@example.com"
                       value={(field.state?.value ?? '') as string}
-                      onChange={(e) => field.handleChange(e.target.value)}
+                      onChange={e => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
                     />
@@ -77,7 +77,7 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
                       type="password"
                       placeholder="••••••••"
                       value={(field.state?.value ?? '') as string}
-                      onChange={(e) => field.handleChange(e.target.value)}
+                      onChange={e => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
                     />
