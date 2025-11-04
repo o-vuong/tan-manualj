@@ -57,6 +57,10 @@ export function ResultsDisplay({
     calculate()
   }, [inputs, locationData])
 
+  const handleNewCalculation = useCallback(() => {
+    window.location.href = '/calculator'
+  }, [])
+
   if (isCalculating) {
     return (
       <Card>
@@ -121,7 +125,7 @@ export function ResultsDisplay({
             <Button variant="outline" onClick={onBack}>
               Back
             </Button>
-            <Button onClick={() => window.location.reload()}>New Calculation</Button>
+            <Button onClick={handleNewCalculation}>New Calculation</Button>
           </div>
         </CardContent>
       </Card>

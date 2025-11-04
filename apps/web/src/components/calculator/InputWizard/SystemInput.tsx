@@ -34,9 +34,7 @@ export function SystemInput({ setpoints, infiltration, onChange }: SystemInputPr
               <Input
                 type="number"
                 value={currentSetpoints.heating}
-                onChange={e =>
-                  updateSetpoints({ heating: parseFloat(e.target.value) || 70 })
-                }
+                onChange={e => updateSetpoints({ heating: parseFloat(e.target.value) || 70 })}
                 placeholder="70"
               />
             </div>
@@ -45,9 +43,7 @@ export function SystemInput({ setpoints, infiltration, onChange }: SystemInputPr
               <Input
                 type="number"
                 value={currentSetpoints.cooling}
-                onChange={e =>
-                  updateSetpoints({ cooling: parseFloat(e.target.value) || 75 })
-                }
+                onChange={e => updateSetpoints({ cooling: parseFloat(e.target.value) || 75 })}
                 placeholder="75"
               />
             </div>
@@ -98,4 +94,3 @@ export function SystemInput({ setpoints, infiltration, onChange }: SystemInputPr
     </div>
   )
 }
-
