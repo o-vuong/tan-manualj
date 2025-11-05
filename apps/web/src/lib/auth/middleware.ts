@@ -1,7 +1,7 @@
 /**
  * RBAC middleware for protected routes
  */
-import { auth } from './better-auth'
+import { getAuth } from './better-auth'
 import type { Auth } from './better-auth'
 
 export type UserRole = 'user' | 'admin'
