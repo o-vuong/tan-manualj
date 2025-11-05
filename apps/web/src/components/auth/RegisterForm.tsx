@@ -55,7 +55,6 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
     [nameValue, emailValue, passwordValue, onSubmit]
   )
 
-
   return (
     <Card>
       <CardHeader>
@@ -105,9 +104,7 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                 autoComplete="email"
               />
             </div>
-            {errors.email && (
-              <p className="text-sm text-destructive">{errors.email}</p>
-            )}
+            {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="password-field" className="text-sm font-medium">
@@ -136,29 +133,23 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
               />
             </div>
             <p className="text-sm text-muted-foreground">Must be at least 8 characters</p>
-            {errors.password && (
-              <p className="text-sm text-destructive">{errors.password}</p>
-            )}
+            {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
           </div>
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={isLoading}
-          >
+          <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? 'Creating account...' : 'Create Account'}
           </Button>
-            {onSwitchToLogin && (
-              <div className="text-center text-sm">
-                Already have an account?{' '}
-                <button
-                  type="button"
-                  onClick={onSwitchToLogin}
-                  className="text-primary hover:underline"
-                >
-                  Sign in
-                </button>
-              </div>
-            )}
+          {onSwitchToLogin && (
+            <div className="text-center text-sm">
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={onSwitchToLogin}
+                className="text-primary hover:underline"
+              >
+                Sign in
+              </button>
+            </div>
+          )}
         </form>
       </CardContent>
     </Card>
