@@ -10,6 +10,9 @@ export default defineConfig(({ mode }) => {
   // Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
   const env = loadEnv(mode, process.cwd(), '')
   
+  // Merge loaded env vars with process.env for server-side access
+  Object.assign(process.env, env)
+  
   return {
     server: {
       port: 3000,
@@ -27,10 +30,6 @@ export default defineConfig(({ mode }) => {
       // react's vite plugin must come after start's vite plugin
       viteReact(),
     ],
-    // Make env variables available to server-side code
-    define: {
-      'process.env': env,
-    },
   }
 })
 
