@@ -134,8 +134,7 @@ interface UseAppFormOptions<TFormData> {
   onSubmit: (values: TFormData) => void | Promise<void>
 }
 
-// Custom zod validator for TanStack Form
-// Note: This validates the entire form object, not individual fields
+// Custom zod validator for TanStack Form - supports both field-level and form-level validation
 function createZodValidator<T>(schema: z.ZodSchema<T>): Validator<T, unknown> {
   return ({ value }) => {
     try {
@@ -143,12 +142,29 @@ function createZodValidator<T>(schema: z.ZodSchema<T>): Validator<T, unknown> {
       if (result.success) {
         return undefined
       }
-      // Safely extract error messages
-      const errors = result.error?.errors || []
-      if (errors.length === 0) {
+      // Safely extract error messages - Zod v4 uses 'issues' not 'errors'
+      const issues = result.error?.issues || []
+      if (issues.length === 0) {
         return undefined
       }
-      return errors.map((err: any) => err.message || 'Invalid value').join(', ')
+      return issues.map((issue: any) => issue.message || 'Invalid value').join(', ')
+    } catch (error) {
+      return 'Validation error'
+    }
+  }
+}
+
+// Field-level Zod validator for individual fields
+export function createZodFieldValidator<T>(schema: z.ZodSchema<T>): Validator<T, unknown> {
+  return ({ value }) => {
+    try {
+      const result = schema.safeParse(value)
+      if (result.success) {
+        return undefined
+      }
+      // Return first error message for field-level validation
+      const issue = result.error?.issues?.[0]
+      return issue?.message || 'Invalid value'
     } catch (error) {
       return 'Validation error'
     }
