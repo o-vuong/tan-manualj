@@ -42,8 +42,8 @@ function getEnv(): Env {
     return envSchema.parse(process.env)
   } catch (error) {
     if (error instanceof z.ZodError) {
-      // Safely extract error messages
-      const errors = error.errors && Array.isArray(error.errors) ? error.errors : []
+      // Safely extract error messages - Zod v4 uses 'issues' not 'errors'
+      const errors = error.issues && Array.isArray(error.issues) ? error.issues : []
       const missing = errors
         .map(e => {
           const path = e.path && Array.isArray(e.path) && e.path.length > 0 
@@ -59,7 +59,7 @@ function getEnv(): Env {
         ? `Missing or invalid environment variables: ${missing}`
         : 'Unknown environment variable validation error'
       
-      console.error('Environment variable validation failed:', error.errors)
+      console.error('Environment variable validation failed:', error.issues)
       throw new Error(
         `${errorMessage}\n` +
         `Required variables: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL\n` +
