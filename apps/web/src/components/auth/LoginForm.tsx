@@ -86,9 +86,7 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
                 autoComplete="email"
               />
             </div>
-            {errors.email && (
-              <p className="text-sm text-destructive">{errors.email}</p>
-            )}
+            {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="password-field" className="text-sm font-medium">
@@ -116,29 +114,23 @@ export function LoginForm({ onSubmit, onSwitchToRegister, isLoading = false }: L
                 autoComplete="current-password"
               />
             </div>
-            {errors.password && (
-              <p className="text-sm text-destructive">{errors.password}</p>
-            )}
+            {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
           </div>
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={isLoading}
-          >
+          <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? 'Signing in...' : 'Sign In'}
           </Button>
-            {onSwitchToRegister && (
-              <div className="text-center text-sm">
-                Don't have an account?{' '}
-                <button
-                  type="button"
-                  onClick={onSwitchToRegister}
-                  className="text-primary hover:underline"
-                >
-                  Sign up
-                </button>
-              </div>
-            )}
+          {onSwitchToRegister && (
+            <div className="text-center text-sm">
+              Don't have an account?{' '}
+              <button
+                type="button"
+                onClick={onSwitchToRegister}
+                className="text-primary hover:underline"
+              >
+                Sign up
+              </button>
+            </div>
+          )}
         </form>
       </CardContent>
     </Card>
