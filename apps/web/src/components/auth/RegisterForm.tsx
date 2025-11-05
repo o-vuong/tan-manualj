@@ -59,13 +59,18 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                   <field.FieldControl>
                     <Input
                       placeholder="John Doe"
-                      value={(field.state?.value ?? '') as string}
-                      onChange={e => field.handleChange(e.target.value)}
+                      value={String(field.state?.value ?? '')}
+                      onChange={(e) => {
+                        const value = e.target.value
+                        field.handleChange(value)
+                      }}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
                     />
                   </field.FieldControl>
-                  <field.FieldError />
+                  {field.state?.errors && field.state.errors.length > 0 && (
+                    <field.FieldError>{field.state.errors[0]}</field.FieldError>
+                  )}
                 </field.Field>
               )}
             </AppField>
