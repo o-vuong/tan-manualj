@@ -137,11 +137,20 @@ interface UseAppFormOptions<TFormData> {
 // Custom zod validator for TanStack Form
 function createZodValidator<T>(schema: z.ZodSchema<T>): Validator<T, unknown> {
   return ({ value }) => {
-    const result = schema.safeParse(value)
-    if (result.success) {
-      return undefined
+    try {
+      const result = schema.safeParse(value)
+      if (result.success) {
+        return undefined
+      }
+      // Safely extract error messages
+      const errors = result.error?.errors || []
+      if (errors.length === 0) {
+        return undefined
+      }
+      return errors.map((err: any) => err.message || 'Invalid value').join(', ')
+    } catch (error) {
+      return 'Validation error'
     }
-    return result.error.errors.map(err => err.message).join(', ')
   }
 }
 
