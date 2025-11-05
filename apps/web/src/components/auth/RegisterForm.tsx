@@ -12,7 +12,7 @@ interface RegisterFormProps {
 }
 
 const RegisterSchema = z.object({
-  name: z.string().optional().or(z.literal('')),
+  name: z.string().default(''),
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
 })
@@ -27,7 +27,7 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
       password: '',
     },
     validators: {
-      onDynamic: RegisterSchema,
+      onBlur: RegisterSchema,
     },
     onSubmit: async ({ name, email, password }) => {
       await onSubmit(email, password, name || undefined)
@@ -52,28 +52,31 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
       <CardContent>
         <AppForm>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <AppField form={form} name="name">
+            <form.Field
+              name="name"
+              defaultValue=""
+            >
               {field => (
-                <field.Field className="space-y-1.5">
-                  <field.FieldLabel>Name (optional)</field.FieldLabel>
-                  <field.FieldControl>
+                <div className="space-y-1.5">
+                  <label htmlFor={field.name} className="text-sm font-medium">
+                    Name (optional)
+                  </label>
+                  <div>
                     <Input
+                      id={field.name}
                       placeholder="John Doe"
-                      value={String(field.state?.value ?? '')}
-                      onChange={(e) => {
-                        const value = e.target.value
-                        field.handleChange(value)
-                      }}
+                      value={field.state?.value ?? ''}
+                      onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
                     />
-                  </field.FieldControl>
+                  </div>
                   {field.state?.errors && field.state.errors.length > 0 && (
-                    <field.FieldError>{field.state.errors[0]}</field.FieldError>
+                    <p className="text-sm text-destructive">{field.state.errors[0]}</p>
                   )}
-                </field.Field>
+                </div>
               )}
-            </AppField>
+            </form.Field>
             <AppField form={form} name="email">
               {field => (
                 <field.Field className="space-y-1.5">
