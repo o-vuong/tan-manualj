@@ -38,11 +38,11 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
 
       if (!validationResult.success) {
         const newErrors: { email?: string; password?: string } = {}
-        validationResult.error.errors.forEach(error => {
-          if (error.path[0] === 'email') {
-            newErrors.email = error.message
-          } else if (error.path[0] === 'password') {
-            newErrors.password = error.message
+        validationResult.error.issues.forEach((issue) => {
+          if (issue.path[0] === 'email') {
+            newErrors.email = issue.message
+          } else if (issue.path[0] === 'password') {
+            newErrors.password = issue.message
           }
         })
         setErrors(newErrors)
@@ -97,7 +97,7 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                 onBlur={() => {
                   const result = RegisterSchema.shape.email.safeParse(emailValue)
                   if (!result.success) {
-                    setErrors(prev => ({ ...prev, email: result.error.errors[0]?.message }))
+                    setErrors(prev => ({ ...prev, email: result.error.issues[0]?.message }))
                   }
                 }}
                 disabled={isLoading}
@@ -125,7 +125,7 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                 onBlur={() => {
                   const result = RegisterSchema.shape.password.safeParse(passwordValue)
                   if (!result.success) {
-                    setErrors(prev => ({ ...prev, password: result.error.errors[0]?.message }))
+                    setErrors(prev => ({ ...prev, password: result.error.issues[0]?.message }))
                   }
                 }}
                 disabled={isLoading}
