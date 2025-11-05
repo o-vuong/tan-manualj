@@ -135,6 +135,7 @@ interface UseAppFormOptions<TFormData> {
 }
 
 // Custom zod validator for TanStack Form
+// Note: This validates the entire form object, not individual fields
 function createZodValidator<T>(schema: z.ZodSchema<T>): Validator<T, unknown> {
   return ({ value }) => {
     try {
