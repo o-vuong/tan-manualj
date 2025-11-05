@@ -52,10 +52,7 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
       <CardContent>
         <AppForm>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <form.Field
-              name="name"
-              defaultValue=""
-            >
+            <form.Field name="name" defaultValue="">
               {field => (
                 <div className="space-y-1.5">
                   <label htmlFor={field.name} className="text-sm font-medium">
@@ -66,7 +63,7 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                       id={field.name}
                       placeholder="John Doe"
                       value={field.state?.value ?? ''}
-                      onChange={(e) => field.handleChange(e.target.value)}
+                      onChange={e => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       disabled={isLoading}
                     />
