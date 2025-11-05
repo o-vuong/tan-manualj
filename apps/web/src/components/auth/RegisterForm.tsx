@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
@@ -20,6 +20,8 @@ const RegisterSchema = z.object({
 type RegisterFormData = z.infer<typeof RegisterSchema>
 
 export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: RegisterFormProps) {
+  const [nameValue, setNameValue] = useState('')
+  
   const form = useAppForm<RegisterFormData>({
     defaultValues: {
       name: '',
@@ -29,8 +31,8 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
     validators: {
       onBlur: RegisterSchema,
     },
-    onSubmit: async ({ name, email, password }) => {
-      await onSubmit(email, password, name || undefined)
+    onSubmit: async ({ email, password }) => {
+      await onSubmit(email, password, nameValue || undefined)
     },
   })
 
@@ -52,28 +54,21 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
       <CardContent>
         <AppForm>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <form.Field name="name" defaultValue="">
-              {field => (
-                <div className="space-y-1.5">
-                  <label htmlFor={field.name} className="text-sm font-medium">
-                    Name (optional)
-                  </label>
-                  <div>
-                    <Input
-                      id={field.name}
-                      placeholder="John Doe"
-                      value={field.state?.value ?? ''}
-                      onChange={e => field.handleChange(e.target.value)}
-                      onBlur={field.handleBlur}
-                      disabled={isLoading}
-                    />
-                  </div>
-                  {field.state?.errors && field.state.errors.length > 0 && (
-                    <p className="text-sm text-destructive">{field.state.errors[0]}</p>
-                  )}
-                </div>
-              )}
-            </form.Field>
+            <div className="space-y-1.5">
+              <label htmlFor="name-field" className="text-sm font-medium">
+                Name (optional)
+              </label>
+              <div>
+                <Input
+                  id="name-field"
+                  placeholder="John Doe"
+                  value={nameValue}
+                  onChange={(e) => setNameValue(e.target.value)}
+                  disabled={isLoading}
+                  autoComplete="name"
+                />
+              </div>
+            </div>
             <AppField form={form} name="email">
               {field => (
                 <field.Field className="space-y-1.5">
