@@ -5,7 +5,7 @@ import { betterAuth } from 'better-auth'
 import { prisma } from '../db'
 import { env } from '../env'
 
-// Wrap auth initialization in try-catch for better error handling
+// Lazy initialization - only create auth instance when actually accessed
 let authInstance: ReturnType<typeof betterAuth> | null = null
 
 function createAuth() {
@@ -62,8 +62,22 @@ function createAuth() {
   }
 }
 
-// Export auth instance - will be initialized on first access
-export const auth = createAuth()
+// Export getter function for explicit access
+export function getAuth() {
+  return createAuth()
+}
 
-export type Auth = ReturnType<typeof createAuth>
+// Export auth as a getter to defer initialization
+export const auth = new Proxy({} as ReturnType<typeof betterAuth>, {
+  get(_target, prop) {
+    const instance = getAuth()
+    const value = instance[prop as keyof typeof instance]
+    if (typeof value === 'function') {
+      return value.bind(instance)
+    }
+    return value
+  },
+})
+
+export type Auth = ReturnType<typeof betterAuth>
 

@@ -17,6 +17,7 @@ export interface AuthUser {
  */
 export async function getCurrentUser(): Promise<AuthUser | null> {
   try {
+    const auth = getAuth()
     const session = await auth.api.getSession({
       headers: new Headers(),
     })
