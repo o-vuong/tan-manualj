@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
-import { useAppForm, AppForm, AppField } from '../ui/tanstack-form-field'
 import { z } from 'zod'
 
 interface RegisterFormProps {
@@ -21,29 +20,41 @@ type RegisterFormData = z.infer<typeof RegisterSchema>
 
 export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: RegisterFormProps) {
   const [nameValue, setNameValue] = useState('')
-  
-  const form = useAppForm<RegisterFormData>({
-    defaultValues: {
-      name: '',
-      email: '',
-      password: '',
-    },
-    validators: {
-      onBlur: RegisterSchema,
-    },
-    onSubmit: async ({ email, password }) => {
-      await onSubmit(email, password, nameValue || undefined)
-    },
-  })
+  const [emailValue, setEmailValue] = useState('')
+  const [passwordValue, setPasswordValue] = useState('')
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
 
   const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
+    async (e: React.FormEvent) => {
       e.preventDefault()
       e.stopPropagation()
-      form.handleSubmit()
+
+      // Validate form
+      const validationResult = RegisterSchema.safeParse({
+        name: nameValue,
+        email: emailValue,
+        password: passwordValue,
+      })
+
+      if (!validationResult.success) {
+        const newErrors: { email?: string; password?: string } = {}
+        validationResult.error.errors.forEach(error => {
+          if (error.path[0] === 'email') {
+            newErrors.email = error.message
+          } else if (error.path[0] === 'password') {
+            newErrors.password = error.message
+          }
+        })
+        setErrors(newErrors)
+        return
+      }
+
+      setErrors({})
+      await onSubmit(emailValue, passwordValue, nameValue || undefined)
     },
-    [form]
+    [nameValue, emailValue, passwordValue, onSubmit]
   )
+
 
   return (
     <Card>
@@ -52,67 +63,90 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
         <CardDescription>Sign up to save and manage your calculations</CardDescription>
       </CardHeader>
       <CardContent>
-        <AppForm>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="name-field" className="text-sm font-medium">
-                Name (optional)
-              </label>
-              <div>
-                <Input
-                  id="name-field"
-                  placeholder="John Doe"
-                  value={nameValue}
-                  onChange={(e) => setNameValue(e.target.value)}
-                  disabled={isLoading}
-                  autoComplete="name"
-                />
-              </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="name-field" className="text-sm font-medium">
+              Name (optional)
+            </label>
+            <div>
+              <Input
+                id="name-field"
+                placeholder="John Doe"
+                value={nameValue}
+                onChange={e => setNameValue(e.target.value)}
+                disabled={isLoading}
+                autoComplete="name"
+              />
             </div>
-            <AppField form={form} name="email">
-              {field => (
-                <field.Field className="space-y-1.5">
-                  <field.FieldLabel>Email</field.FieldLabel>
-                  <field.FieldControl>
-                    <Input
-                      type="email"
-                      placeholder="you@example.com"
-                      value={(field.state?.value ?? '') as string}
-                      onChange={e => field.handleChange(e.target.value)}
-                      onBlur={field.handleBlur}
-                      disabled={isLoading}
-                    />
-                  </field.FieldControl>
-                  <field.FieldError />
-                </field.Field>
-              )}
-            </AppField>
-            <AppField form={form} name="password">
-              {field => (
-                <field.Field className="space-y-1.5">
-                  <field.FieldLabel>Password</field.FieldLabel>
-                  <field.FieldControl>
-                    <Input
-                      type="password"
-                      placeholder="••••••••"
-                      value={(field.state?.value ?? '') as string}
-                      onChange={e => field.handleChange(e.target.value)}
-                      onBlur={field.handleBlur}
-                      disabled={isLoading}
-                    />
-                  </field.FieldControl>
-                  <field.FieldDescription>Must be at least 8 characters</field.FieldDescription>
-                  <field.FieldError />
-                </field.Field>
-              )}
-            </AppField>
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isLoading || form.state.isSubmitting}
-            >
-              {isLoading || form.state.isSubmitting ? 'Creating account...' : 'Create Account'}
-            </Button>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="email-field" className="text-sm font-medium">
+              Email
+            </label>
+            <div>
+              <Input
+                id="email-field"
+                type="email"
+                placeholder="you@example.com"
+                value={emailValue}
+                onChange={e => {
+                  setEmailValue(e.target.value)
+                  if (errors.email) {
+                    setErrors(prev => ({ ...prev, email: undefined }))
+                  }
+                }}
+                onBlur={() => {
+                  const result = RegisterSchema.shape.email.safeParse(emailValue)
+                  if (!result.success) {
+                    setErrors(prev => ({ ...prev, email: result.error.errors[0]?.message }))
+                  }
+                }}
+                disabled={isLoading}
+                autoComplete="email"
+              />
+            </div>
+            {errors.email && (
+              <p className="text-sm text-destructive">{errors.email}</p>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="password-field" className="text-sm font-medium">
+              Password
+            </label>
+            <div>
+              <Input
+                id="password-field"
+                type="password"
+                placeholder="••••••••"
+                value={passwordValue}
+                onChange={e => {
+                  setPasswordValue(e.target.value)
+                  if (errors.password) {
+                    setErrors(prev => ({ ...prev, password: undefined }))
+                  }
+                }}
+                onBlur={() => {
+                  const result = RegisterSchema.shape.password.safeParse(passwordValue)
+                  if (!result.success) {
+                    setErrors(prev => ({ ...prev, password: result.error.errors[0]?.message }))
+                  }
+                }}
+                disabled={isLoading}
+                autoComplete="new-password"
+              />
+            </div>
+            <p className="text-sm text-muted-foreground">Must be at least 8 characters</p>
+            {errors.password && (
+              <p className="text-sm text-destructive">{errors.password}</p>
+            )}
+          </div>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={isLoading}
+          >
+            {isLoading ? 'Creating account...' : 'Create Account'}
+          </Button>
             {onSwitchToLogin && (
               <div className="text-center text-sm">
                 Already have an account?{' '}
@@ -125,8 +159,7 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
                 </button>
               </div>
             )}
-          </form>
-        </AppForm>
+        </form>
       </CardContent>
     </Card>
   )
