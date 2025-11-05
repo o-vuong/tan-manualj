@@ -2,23 +2,25 @@
 
 ## Quick Start
 
-1. **Copy the example environment file:**
+1. **Start PostgreSQL in Docker:**
+   ```bash
+   docker-compose up -d
+   ```
+   This will start PostgreSQL on port 5432 with:
+   - Username: `postgres`
+   - Password: `postgres`
+   - Database: `tan_manual_j`
+
+2. **Copy the example environment file (if not already done):**
    ```bash
    cp .env.example .env
    ```
+   The `.env` file is already configured for Docker PostgreSQL.
 
-2. **Edit `.env` and update these required variables:**
-   - `DATABASE_URL`: Your PostgreSQL connection string
-   - `BETTER_AUTH_SECRET`: A secure random string (at least 32 characters)
-   - `BETTER_AUTH_URL`: Your application URL (default: http://localhost:3000)
-
-3. **Set up PostgreSQL database:**
+3. **Verify database is running:**
    ```bash
-   # Create database (if using local PostgreSQL)
-   createdb tan_manual_j
-   
-   # Or using psql:
-   psql -U postgres -c "CREATE DATABASE tan_manual_j;"
+   docker-compose ps
+   # Should show postgres service as "Up"
    ```
 
 4. **Run database migrations:**
@@ -37,6 +39,18 @@
    ```bash
    pnpm db:seed
    ```
+
+7. **Start the development server:**
+   ```bash
+   pnpm dev
+   ```
+
+## Docker Commands
+
+- **Start PostgreSQL:** `docker-compose up -d`
+- **Stop PostgreSQL:** `docker-compose down`
+- **View logs:** `docker-compose logs -f postgres`
+- **Reset database:** `docker-compose down -v` (removes volumes)
 
 ## Required Variables
 
