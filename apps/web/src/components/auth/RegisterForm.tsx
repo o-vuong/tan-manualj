@@ -38,7 +38,7 @@ export function RegisterForm({ onSubmit, onSwitchToLogin, isLoading = false }: R
 
       if (!validationResult.success) {
         const newErrors: { email?: string; password?: string } = {}
-        validationResult.error.issues.forEach((issue) => {
+        validationResult.error.issues.forEach(issue => {
           if (issue.path[0] === 'email') {
             newErrors.email = issue.message
           } else if (issue.path[0] === 'password') {

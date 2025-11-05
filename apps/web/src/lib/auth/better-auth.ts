@@ -2,14 +2,14 @@
  * Better Auth configuration
  */
 import { betterAuth } from 'better-auth'
+import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { prisma } from '../db'
 import { env } from '../env'
 
 export const auth = betterAuth({
-  database: {
+  database: prismaAdapter(prisma, {
     provider: 'prisma',
-    client: prisma,
-  },
+  }),
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
