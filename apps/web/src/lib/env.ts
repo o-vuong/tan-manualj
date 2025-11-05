@@ -39,7 +39,15 @@ export type Env = z.infer<typeof envSchema>
 
 function getEnv(): Env {
   try {
-    return envSchema.parse(process.env)
+    // Ensure we have the required environment variables
+    const envVars = {
+      DATABASE_URL: process.env.DATABASE_URL?.trim(),
+      BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET?.trim(),
+      BETTER_AUTH_URL: process.env.BETTER_AUTH_URL?.trim(),
+      ...process.env,
+    }
+    
+    return envSchema.parse(envVars)
   } catch (error) {
     if (error instanceof z.ZodError) {
       // Safely extract error messages - Zod v4 uses 'issues' not 'errors'
